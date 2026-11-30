@@ -40,6 +40,29 @@ CREATE TABLE IF NOT EXISTS users (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS extra_goods (
+  id VARCHAR(64) PRIMARY KEY,
+  game_slug VARCHAR(32) NOT NULL,
+  name VARCHAR(128) NOT NULL,
+  kind VARCHAR(32) NOT NULL,
+  price_cny INT NOT NULL,
+  annual_qty INT NOT NULL,
+  note VARCHAR(255) NULL,
+  INDEX idx_goods_game (game_slug)
+);
+
+CREATE TABLE IF NOT EXISTS published_pools (
+  id VARCHAR(64) PRIMARY KEY,
+  game_slug VARCHAR(32) NOT NULL,
+  pool_key VARCHAR(32) NOT NULL,
+  label VARCHAR(64) NOT NULL,
+  hard_pity INT NOT NULL,
+  featured_rate DECIMAL(6, 4) NOT NULL,
+  pieces INT NOT NULL,
+  sort_order INT NOT NULL,
+  INDEX idx_pools_game (game_slug)
+);
+
 CREATE TABLE IF NOT EXISTS user_game_progress (
   user_id VARCHAR(36) NOT NULL,
   game_slug VARCHAR(32) NOT NULL,

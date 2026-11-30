@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { isEdition, type Edition } from "@/lib/edition";
 
 const exec = promisify(execFile);
 
@@ -47,29 +48,33 @@ export async function query(statement: string): Promise<string[][]> {
   return stdout.replaceAll("\r\n", "\n").trimEnd().split("\n").map((line) => line.split("\t"));
 }
 
-export type PublicUser = { id: string; username: string };
+export type PublicUser = { id: string; username: string; edition: Edition };
+
+function editionOf(value: string | undefined): Edition {
+  return isEdition(value) ? value : "personal";
+}
 
 export async function findUserByUsername(username: string) {
   const rows = await query(
-    `SELECT id, username, password_hash FROM users WHERE username = ${sqlValue(username)} LIMIT 1`,
+    `SELECT id, username, password_hash, edition FROM users WHERE username = ${sqlValue(username)} LIMIT 1`,
   );
   const row = rows[0];
   if (!row) return undefined;
-  return { id: row[0], username: row[1], passwordHash: row[2] };
+  return { id: row[0], username: row[1], passwordHash: row[2], edition: editionOf(row[3]) };
 }
 
 export async function findUserById(id: string): Promise<PublicUser | null> {
-  const rows = await query(`SELECT id, username FROM users WHERE id = ${sqlValue(id)} LIMIT 1`);
+  const rows = await query(`SELECT id, username, edition FROM users WHERE id = ${sqlValue(id)} LIMIT 1`);
   const row = rows[0];
-  return row ? { id: row[0], username: row[1] } : null;
+  return row ? { id: row[0], username: row[1], edition: editionOf(row[2]) } : null;
 }
 
-export async function createUser(username: string, passwordHash: string): Promise<PublicUser> {
+export async function createUser(username: string, passwordHash: string, edition: Edition): Promise<PublicUser> {
   const id = crypto.randomUUID();
   await query(
-    `INSERT INTO users (id, username, password_hash) VALUES (${sqlValue(id)}, ${sqlValue(username)}, ${sqlValue(passwordHash)})`,
+    `INSERT INTO users (id, username, password_hash, edition) VALUES (${sqlValue(id)}, ${sqlValue(username)}, ${sqlValue(passwordHash)}, ${sqlValue(edition)})`,
   );
-  return { id, username };
+  return { id, username, edition };
 }
 
 export async function readProgress(userId: string, gameSlug: string) {

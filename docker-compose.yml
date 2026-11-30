@@ -5,7 +5,7 @@ services:
       MYSQL_ROOT_PASSWORD: gacha
       MYSQL_DATABASE: gacha
     ports:
-      - "3307:3306"
+      - "3306:3306"
     volumes:
       - gacha_mysql:/var/lib/mysql
       - ./sql/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro

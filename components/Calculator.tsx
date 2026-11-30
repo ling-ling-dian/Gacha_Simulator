@@ -36,6 +36,11 @@ export function Calculator({ game, persist = false }: { game: GameDef; persist?:
   const [message, setMessage] = useState("");
 
   useEffect(() => {
+    document.documentElement.style.setProperty("--tone", game.accent);
+    return () => document.documentElement.style.removeProperty("--tone");
+  }, [game.accent]);
+
+  useEffect(() => {
     if (!persist) return;
     fetch(`/api/progress/${game.slug}`)
       .then((res) => (res.ok ? res.json() : null))
@@ -106,22 +111,21 @@ export function Calculator({ game, persist = false }: { game: GameDef; persist?:
     setMessage(res.ok ? "进度已保存" : "没保存成。先登录，或者数据库还没起来。");
   }
 
-  const doubles = game.packs.filter((pack) => pack.kind === "double");
-
   const nothingPicked = result.byPool.length === 0;
 
   return (
-    <main className="desk">
-      <section className="desk-pick">
+    <main className="window">
+      <section className="win-side">
         <div className="desk-head">
-          <h1 style={{ color: game.accent }}>{game.name}</h1>
-          <p>勾上你想要的。已有、想要按份数填，比如角色满命是 7。</p>
+          <h1>{game.name}</h1>
+          <p>勾上你想要的。左数是已有，右数是想要。</p>
         </div>
         <div className="actions">
           <button className="ghost" onClick={() => fill("one")}>每个要 1 份</button>
           <button className="ghost" onClick={() => fill("max")}>全部拉满</button>
           <button className="ghost" onClick={() => fill("clear")}>清空</button>
         </div>
+        <div className="pick-legend"><span /><span /><span>已有</span><span>想要</span></div>
         <div className="pick-list">
           {game.items.map((entry) => (
             <label className={targets[entry.id]?.on ? "pick on" : "pick"} key={entry.id}>
@@ -135,100 +139,77 @@ export function Calculator({ game, persist = false }: { game: GameDef; persist?:
             </label>
           ))}
         </div>
-        <p className="muted pick-hint">左边数字是已经有的，右边是想要的。</p>
       </section>
 
-      <section className="desk-work">
-        <div className="answer" style={{ borderColor: game.accent }}>
+      <section className="win-hero">
+        <p className="hero-kicker">RESULT</p>
+        <div className="hero-nums">
           <div>
             <p className="answer-label">最坏还要抽</p>
             <p className="answer-num">{nothingPicked ? "—" : result.worstPulls}</p>
-            <p className="muted">{nothingPicked ? "先在左边勾一个" : `运气正常大概 ${Math.round(result.expectedPulls)} 抽`}</p>
+            <p>{nothingPicked ? "先在左边勾一个" : `大概 ${Math.round(result.expectedPulls)} 抽`}</p>
           </div>
           <div>
             <p className="answer-label">现在买要花</p>
             <p className="answer-num">¥{nothingPicked ? 0 : result.instant.costCny}</p>
-            <p className="muted">{nothingPicked ? "还没选目标" : `手里的抽扣掉后，还要买 ${result.pullsToBuy} 抽`}</p>
-          </div>
-          <ul className="plan">
-            {nothingPicked ? null : result.instant.lines.length === 0 ? <li>不用再花钱</li> : result.instant.lines.map((line) => (
-              <li key={line.id}>{line.name} × {line.qty} · ¥{line.priceCny}</li>
-            ))}
-            {result.patient && !nothingPicked ? <li>如果肯等月卡领完：¥{result.patient.costCny}</li> : null}
-          </ul>
-          <div className="actions">
-            {persist ? <button onClick={save}>保存到账号</button> : null}
-            <span className="muted">{message || (persist ? "可以存进你的个人账号。" : "没登录，这页不算你的账号数据。")}</span>
+            <p>{nothingPicked ? "还没选目标" : `还要买 ${result.pullsToBuy} 抽`}</p>
           </div>
         </div>
-
-        <div className="desk-status">
-          {game.pools.map((pool) => {
-            const form = pools[pool.key] ?? emptyPool();
-            return (
-              <div key={pool.key}>
-                <h2>{pool.label}</h2>
-                <label className="field">离上次出金过了多少抽
-                  <input type="number" min={0} max={pool.hardPity - 1} value={form.pity} onChange={(e) => patchPool(pool.key, { pity: Number(e.target.value) })} />
-                </label>
-                <label className="checkline"><input type="checkbox" checked={form.guaranteed} onChange={(e) => patchPool(pool.key, { guaranteed: e.target.checked })} /> 上次歪了，下次必出</label>
-                {pool.radianceAfterCycles ? (
-                  <label className="field">已经连续歪了几次
-                    <input type="number" min={0} max={pool.radianceAfterCycles} value={form.lossCycles} onChange={(e) => patchPool(pool.key, { lossCycles: Number(e.target.value) })} />
-                  </label>
-                ) : null}
-                {pool.model === "nikki" ? (
-                  <>
-                    <label className="field">这套已经有几件
-                      <input type="number" min={0} max={pool.setSize ?? 9} value={form.ownedPieces} onChange={(e) => patchPool(pool.key, { ownedPieces: Number(e.target.value) })} />
-                    </label>
-                    <label className="field">想要
-                      <select value={form.nikkiMode} onChange={(e) => patchPool(pool.key, { nikkiMode: e.target.value as "set" | "piece" })}>
-                        <option value="set">凑齐整套</option>
-                        <option value="piece">只要其中一件</option>
-                      </select>
-                    </label>
-                    <label className="checkline"><input type="checkbox" checked={form.blessing} onChange={(e) => patchPool(pool.key, { blessing: e.target.checked })} /> 还能用一次自选</label>
-                  </>
-                ) : null}
-              </div>
-            );
-          })}
-          <div>
-            <h2>手里有多少</h2>
-            <label className="field">还没花的抽
-              <input type="number" min={0} value={inventoryPulls} onChange={(e) => setInventoryPulls(Number(e.target.value))} />
-            </label>
-            <label className="field">活动会白送的抽
-              <input type="number" min={0} value={bonusPulls} onChange={(e) => setBonusPulls(Number(e.target.value))} />
-            </label>
-            <label className="checkline"><input type="checkbox" checked={useDoubles} onChange={(e) => setUseDoubles(e.target.checked)} /> 首充双倍还能用</label>
-            <label className="checkline"><input type="checkbox" checked={includeMonthly} onChange={(e) => setIncludeMonthly(e.target.checked)} /> 顺便算一个月卡方案</label>
-            <label className="checkline"><input type="checkbox" checked={includeBundles} onChange={(e) => setIncludeBundles(e.target.checked)} /> 把示例礼包也算进去</label>
-          </div>
+        <ul className="plan">
+          {nothingPicked ? null : result.instant.lines.slice(0, 3).map((line) => (
+            <li key={line.id}>{line.name} × {line.qty} · ¥{line.priceCny}</li>
+          ))}
+          {result.patient && !nothingPicked ? <li>月卡方案 ¥{result.patient.costCny}</li> : null}
+        </ul>
+        <div className="actions">
+          {persist ? <button onClick={save}>保存到账号</button> : null}
+          <span>{message || (persist ? "可以存进个人账号。" : "没登录，不算账号数据。")}</span>
         </div>
+      </section>
 
-        <details className="desk-more">
-          <summary>哪些双倍档已经用过，以及计算说明</summary>
-          <div className="checks">
-            {doubles.map((pack) => (
-              <label key={pack.id}>
-                <input
-                  type="checkbox"
-                  checked={usedDoubleIds.includes(pack.id)}
-                  onChange={(e) => setUsedDoubleIds((current) => e.target.checked ? [...current, pack.id] : current.filter((id) => id !== pack.id))}
-                />
-                {pack.name}已用过
+      <section className="win-cards">
+        {game.pools.map((pool) => {
+          const form = pools[pool.key] ?? emptyPool();
+          return (
+            <article className="win-card" key={pool.key}>
+              <h2>{pool.label}</h2>
+              <label className="field">离上次出金
+                <input type="number" min={0} max={pool.hardPity - 1} value={form.pity} onChange={(e) => patchPool(pool.key, { pity: Number(e.target.value) })} />
               </label>
-            ))}
-          </div>
-          <ul className="notes">
-            {result.byPool.map((row) => (
-              <li key={row.pool}>{row.label}：最坏 {row.worst} 抽，大概 {Math.round(row.expected)} 抽</li>
-            ))}
-            {result.notes.map((note) => <li key={note}>{note}</li>)}
-          </ul>
-        </details>
+              <label className="checkline"><input type="checkbox" checked={form.guaranteed} onChange={(e) => patchPool(pool.key, { guaranteed: e.target.checked })} /> 上次歪了，下次必出</label>
+              {pool.radianceAfterCycles ? (
+                <label className="field">连续歪了几次
+                  <input type="number" min={0} max={pool.radianceAfterCycles} value={form.lossCycles} onChange={(e) => patchPool(pool.key, { lossCycles: Number(e.target.value) })} />
+                </label>
+              ) : null}
+              {pool.model === "nikki" ? (
+                <>
+                  <label className="field">已有几件
+                    <input type="number" min={0} max={pool.setSize ?? 9} value={form.ownedPieces} onChange={(e) => patchPool(pool.key, { ownedPieces: Number(e.target.value) })} />
+                  </label>
+                  <label className="field">想要
+                    <select value={form.nikkiMode} onChange={(e) => patchPool(pool.key, { nikkiMode: e.target.value as "set" | "piece" })}>
+                      <option value="set">凑齐整套</option>
+                      <option value="piece">只要其中一件</option>
+                    </select>
+                  </label>
+                  <label className="checkline"><input type="checkbox" checked={form.blessing} onChange={(e) => patchPool(pool.key, { blessing: e.target.checked })} /> 还能用一次自选</label>
+                </>
+              ) : null}
+            </article>
+          );
+        })}
+        <article className="win-card">
+          <h2>手里有多少</h2>
+          <label className="field">还没花的抽
+            <input type="number" min={0} value={inventoryPulls} onChange={(e) => setInventoryPulls(Number(e.target.value))} />
+          </label>
+          <label className="field">活动白送
+            <input type="number" min={0} value={bonusPulls} onChange={(e) => setBonusPulls(Number(e.target.value))} />
+          </label>
+          <label className="checkline"><input type="checkbox" checked={useDoubles} onChange={(e) => setUseDoubles(e.target.checked)} /> 首充双倍还能用</label>
+          <label className="checkline"><input type="checkbox" checked={includeMonthly} onChange={(e) => setIncludeMonthly(e.target.checked)} /> 算月卡方案</label>
+        </article>
       </section>
     </main>
   );

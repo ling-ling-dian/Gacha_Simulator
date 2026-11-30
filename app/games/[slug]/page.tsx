@@ -10,10 +10,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
   const user = await currentUser();
   if (user?.edition === "enterprise") redirect(`/enterprise/${slug}`);
   return (
-    <div
-      className="page-bg"
-      style={game.bgArtUrl ? { backgroundImage: `linear-gradient(#12141acc, #12141af2), url(${game.bgArtUrl})` } : undefined}
-    >
+    <div className="page-bg">
       <Calculator game={game} persist={user?.edition === "personal"} />
     </div>
   );

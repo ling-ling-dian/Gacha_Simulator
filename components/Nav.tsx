@@ -54,7 +54,7 @@ export function Nav() {
 
   return (
     <>
-      <header className={pathname === "/" ? "nav nav-overlay" : "nav"}>
+        <header className={pathname === "/" ? "nav nav-overlay" : "nav nav-light"}>
         <div className="nav-left">
           {pathname !== "/" ? <Link href="/" className="nav-home">返回首页</Link> : null}
           <Link href="/" className="brand">

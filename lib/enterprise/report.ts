@@ -45,7 +45,7 @@ const plans: Array<Omit<SpendRow, "annualPulls" | "annualCny" | "oneCny" | "mont
   {
     slug: "lads",
     name: "恋与深空",
-    accent: "#e38aa9",
+    accent: "#ff8d6b",
     cadence: "2025 年限定许愿间隔中位约 10 天，全年约 33 个。报表按你定的 36 套上限，每套按 1 张思念的最坏 140 抽。",
     capLabel: "36 套上限",
     units: 36,
@@ -54,7 +54,7 @@ const plans: Array<Omit<SpendRow, "annualPulls" | "annualCny" | "oneCny" | "mont
   {
     slug: "nikki",
     name: "无限暖暖",
-    accent: "#f2a7c3",
+    accent: "#ff6fae",
     cadence: "五星池常见约两周一套。一年按 26 套，每套按集齐 9 件的最坏 180 抽。这是预算口径，不是官方上限。",
     capLabel: "26 套",
     units: 26,

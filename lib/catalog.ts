@@ -259,7 +259,7 @@ export const games: GameDef[] = [
   {
     slug: "lads",
     name: "恋与深空",
-    accent: "#e38aa9",
+    accent: "#ff8d6b",
     coverUrl: "/covers/lads.jpg",
     bgArtUrl: null,
     currencyName: "钻石",
@@ -306,7 +306,7 @@ export const games: GameDef[] = [
   {
     slug: "nikki",
     name: "无限暖暖",
-    accent: "#f2a7c3",
+    accent: "#ff6fae",
     coverUrl: "/covers/nikki.jpg",
     bgArtUrl: null,
     currencyName: "钻石",

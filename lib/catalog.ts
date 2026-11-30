@@ -337,6 +337,11 @@ export const games: GameDef[] = [
   },
 ];
 
+export function sheetUrl(slug: GameSlug) {
+  const index = { genshin: 1, hsr: 2, zzz: 3, lads: 4, nikki: 5 }[slug];
+  return `/covers/${index}.jpg`;
+}
+
 export function getGame(slug: string): GameDef | undefined {
   return games.find((g) => g.slug === slug);
 }

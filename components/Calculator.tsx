@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { GameDef } from "@/lib/catalog";
+import { sheetUrl } from "@/lib/catalog";
 import { solve, type PoolState } from "@/lib/calc/engine";
 
 type Target = { on: boolean; owned: number; want: number };
@@ -114,11 +115,11 @@ export function Calculator({ game, persist = false }: { game: GameDef; persist?:
   const nothingPicked = result.byPool.length === 0;
 
   return (
-    <main className="window">
+    <main className="window" style={{ ["--sheet" as string]: `url(${sheetUrl(game.slug)})` }}>
       <section className="win-side">
         <div className="desk-head">
-          <h1>{game.name}</h1>
-          <p>勾上你想要的。左数是已有，右数是想要。</p>
+          <h1><span className="mark">/{game.name}</span></h1>
+          <p className="code">目标: 左数已有 / 右数想要</p>
         </div>
         <div className="actions">
           <button className="ghost" onClick={() => fill("one")}>每个要 1 份</button>
@@ -146,12 +147,12 @@ export function Calculator({ game, persist = false }: { game: GameDef; persist?:
         <div className="hero-nums">
           <div>
             <p className="answer-label">最坏还要抽</p>
-            <p className="answer-num">{nothingPicked ? "—" : result.worstPulls}</p>
+            <p className="answer-num plate">{nothingPicked ? "—" : result.worstPulls}</p>
             <p>{nothingPicked ? "先在左边勾一个" : `大概 ${Math.round(result.expectedPulls)} 抽`}</p>
           </div>
           <div>
             <p className="answer-label">现在买要花</p>
-            <p className="answer-num">¥{nothingPicked ? 0 : result.instant.costCny}</p>
+            <p className="answer-num plate">{nothingPicked ? "—" : `¥${result.instant.costCny}`}</p>
             <p>{nothingPicked ? "还没选目标" : `还要买 ${result.pullsToBuy} 抽`}</p>
           </div>
         </div>

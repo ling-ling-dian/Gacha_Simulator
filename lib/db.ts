@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { isEdition, type Edition } from "@/lib/edition";
+import { isEdition, type Edition } from "./edition";
 
 const exec = promisify(execFile);
 

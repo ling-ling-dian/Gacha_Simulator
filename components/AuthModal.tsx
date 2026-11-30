@@ -51,8 +51,8 @@ export function AuthModal({
       <button className="auth-shade" type="button" aria-label="关闭" onClick={onClose} />
       <div className="auth-card" role="dialog" aria-modal="true">
         <div className="auth-tabs">
-          <button type="button" className={tab === "login" ? "on" : ""} onClick={() => setTab("login")}>登录</button>
-          <button type="button" className={tab === "register" ? "on" : ""} onClick={() => setTab("register")}>注册</button>
+          <button type="button" className={tab === "login" ? "on" : ""} onClick={() => setTab("login")}>/登录</button>
+          <button type="button" className={tab === "register" ? "on" : ""} onClick={() => setTab("register")}>/注册</button>
         </div>
         <div className="edition-pick">
           {(["personal", "enterprise"] as const).map((item) => (
@@ -68,12 +68,10 @@ export function AuthModal({
           ))}
         </div>
         <form onSubmit={submit}>
-          <label className="field">
-            用户名
+          <label className="field">用户名:
             <input value={username} onChange={(e) => setUsername(e.target.value)} required minLength={3} maxLength={20} />
           </label>
-          <label className="field">
-            密码
+          <label className="field">密码:
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
           </label>
           {error ? <p className="error">{error}</p> : null}

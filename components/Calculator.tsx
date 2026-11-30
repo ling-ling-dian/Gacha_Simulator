@@ -119,7 +119,6 @@ export function Calculator({ game, persist = false }: { game: GameDef; persist?:
       <section className="win-side">
         <div className="desk-head">
           <h1><span className="mark">/{game.name}</span></h1>
-          <p className="code">目标: 左数已有 / 右数想要</p>
         </div>
         <div className="actions">
           <button className="ghost" onClick={() => fill("one")}>每个要 1 份</button>
@@ -128,16 +127,18 @@ export function Calculator({ game, persist = false }: { game: GameDef; persist?:
         </div>
         <div className="pick-legend"><span /><span /><span>已有</span><span>想要</span></div>
         <div className="pick-list">
-          {game.items.map((entry) => (
-            <label className={targets[entry.id]?.on ? "pick on" : "pick"} key={entry.id}>
-              <input type="checkbox" checked={targets[entry.id]?.on ?? false} onChange={(e) => patchTarget(entry.id, { on: e.target.checked })} />
-              <span className="pick-name">
-                {entry.imageUrl ? <img className="thumb" src={entry.imageUrl} alt="" /> : null}
-                {entry.name}
-              </span>
-              <input aria-label="已有" type="number" min={0} max={entry.maxCopies} value={targets[entry.id]?.owned ?? 0} onChange={(e) => patchTarget(entry.id, { owned: Number(e.target.value) })} />
-              <input aria-label="想要" type="number" min={0} max={entry.maxCopies} value={targets[entry.id]?.want ?? 0} onChange={(e) => patchTarget(entry.id, { want: Number(e.target.value) })} />
-            </label>
+          {game.pools.map((pool) => (
+            <div key={pool.key}>
+              <p className="pick-pool">/{pool.label}</p>
+              {game.items.filter((entry) => entry.pool === pool.key && entry.availability !== "current").map((entry) => (
+                <label className={targets[entry.id]?.on ? "pick on" : "pick"} key={entry.id}>
+                  <input type="checkbox" checked={targets[entry.id]?.on ?? false} onChange={(e) => patchTarget(entry.id, { on: e.target.checked })} />
+                  <span className="pick-name">{entry.name}</span>
+                  <input aria-label="已有" type="number" min={0} max={entry.maxCopies} value={targets[entry.id]?.owned ?? 0} onChange={(e) => patchTarget(entry.id, { owned: Number(e.target.value) })} />
+                  <input aria-label="想要" type="number" min={0} max={entry.maxCopies} value={targets[entry.id]?.want ?? 0} onChange={(e) => patchTarget(entry.id, { want: Number(e.target.value) })} />
+                </label>
+              ))}
+            </div>
           ))}
         </div>
       </section>
@@ -157,7 +158,7 @@ export function Calculator({ game, persist = false }: { game: GameDef; persist?:
           </div>
         </div>
         <ul className="plan">
-          {nothingPicked ? null : result.instant.lines.slice(0, 3).map((line) => (
+          {nothingPicked ? null : result.instant.lines.slice(0, 2).map((line) => (
             <li key={line.id}>{line.name} × {line.qty} · ¥{line.priceCny}</li>
           ))}
           {result.patient && !nothingPicked ? <li>月卡方案 ¥{result.patient.costCny}</li> : null}
@@ -174,6 +175,7 @@ export function Calculator({ game, persist = false }: { game: GameDef; persist?:
           return (
             <article className="win-card" key={pool.key}>
               <h2>{pool.label}</h2>
+              <div className="card-row">
               <label className="field">离上次出金
                 <input type="number" min={0} max={pool.hardPity - 1} value={form.pity} onChange={(e) => patchPool(pool.key, { pity: Number(e.target.value) })} />
               </label>
@@ -197,11 +199,13 @@ export function Calculator({ game, persist = false }: { game: GameDef; persist?:
                   <label className="checkline"><input type="checkbox" checked={form.blessing} onChange={(e) => patchPool(pool.key, { blessing: e.target.checked })} /> 还能用一次自选</label>
                 </>
               ) : null}
+              </div>
             </article>
           );
         })}
         <article className="win-card">
           <h2>手里有多少</h2>
+          <div className="card-row">
           <label className="field">还没花的抽
             <input type="number" min={0} value={inventoryPulls} onChange={(e) => setInventoryPulls(Number(e.target.value))} />
           </label>
@@ -210,6 +214,7 @@ export function Calculator({ game, persist = false }: { game: GameDef; persist?:
           </label>
           <label className="checkline"><input type="checkbox" checked={useDoubles} onChange={(e) => setUseDoubles(e.target.checked)} /> 首充双倍还能用</label>
           <label className="checkline"><input type="checkbox" checked={includeMonthly} onChange={(e) => setIncludeMonthly(e.target.checked)} /> 算月卡方案</label>
+          </div>
         </article>
       </section>
     </main>

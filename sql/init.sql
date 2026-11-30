@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS pullable_items (
   rarity INT NOT NULL,
   max_copies INT NOT NULL,
   image_url VARCHAR(512) NULL,
+  availability VARCHAR(16) NOT NULL DEFAULT 'own_banner',
   INDEX idx_items_game (game_slug)
 );
 

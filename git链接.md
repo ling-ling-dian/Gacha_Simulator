@@ -1,0 +1,1 @@
+[ling-ling-dian/Gacha_Simulator: 目前主要是部分米游和叠游的抽卡氪金模拟](https://github.com/ling-ling-dian/Gacha_Simulator)
